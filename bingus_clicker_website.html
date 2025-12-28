@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bingus Clicker Online</title>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 3rem;
+    }
+    #bingus {
+      width: 300px;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    #bingus:active {
+      transform: scale(0.95);
+    }
+    .score {
+      font-size: 2rem;
+      margin: 20px 0;
+    }
+    .leaderboard {
+      max-width: 400px;
+      margin: 30px auto;
+      background: #1e1e1e;
+      padding: 15px;
+      border-radius: 10px;
+    }
+    input, button {
+      padding: 8px;
+      margin: 5px;
+      border-radius: 5px;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>Bingus Clicker (Online)</h1>
+
+  <img id="bingus" src="https://upload.wikimedia.org/wikipedia/commons/3/3a/Sphynx_cat_2.jpg" />
+
+  <audio id="clickSound" src="https://cdn.pixabay.com/audio/2022/03/15/audio_5c0f8a71c6.mp3"></audio>
+
+  <div class="score">Bingus Points: <span id="score">0</span></div>
+
+  <input id="username" placeholder="Your name" />
+  <button onclick="submitScore()">Submit Score</button>
+
+  <div class="leaderboard">
+    <h2>Global Leaderboard</h2>
+    <ol id="leaderboard"></ol>
+  </div>
+
+  <script>
+    // 🔥 FIREBASE CONFIG (REPLACE WITH YOUR OWN)
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT.firebaseio.com",
+      projectId: "YOUR_PROJECT",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "ID",
+      appId: "APP_ID"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const scoresRef = db.ref('leaderboard');
+
+    let score = 0;
+    const scoreEl = document.getElementById('score');
+    const clickSound = document.getElementById('clickSound');
+
+    document.getElementById('bingus').onclick = () => {
+      score++;
+      scoreEl.textContent = score;
+      clickSound.currentTime = 0;
+      clickSound.play();
+    };
+
+    function submitScore() {
+      const name = document.getElementById('username').value.trim();
+      if (!name) return alert('Enter a name');
+
+      scoresRef.push({ name, score });
+    }
+
+    scoresRef.limitToLast(10).on('value', snapshot => {
+      const data = [];
+      snapshot.forEach(child => data.push(child.val()));
+      data.sort((a, b) => b.score - a.score);
+
+      const list = document.getElementById('leaderboard');
+      list.innerHTML = '';
+      data.forEach(e => {
+        const li = document.createElement('li');
+        li.textContent = `${e.name} - ${e.score}`;
+        list.appendChild(li);
+      });
+    });
+  </script>
+</body>
+</html>
